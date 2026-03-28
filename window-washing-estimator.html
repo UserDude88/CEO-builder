@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Window Washing Estimator — Preview</title>
+  <style>
+    /* Preview page base styles — NOT part of the injectable block */
+    body {
+      font-family: sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     INJECTABLE BLOCK START
+     Copy everything between these comments into your website.
+     ============================================================ -->
+
+<style>
+/* Window Washing Estimator — scoped styles (prefix: wwe-) */
+
+.wwe-btn-trigger {
+  display: inline-block;
+  background: #1a6fc4;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 14px 32px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: background 0.2s;
+}
+.wwe-btn-trigger:hover { background: #155da0; }
+
+/* Overlay */
+.wwe-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.wwe-overlay.wwe-open { display: flex; }
+
+/* Modal card */
+.wwe-modal {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  padding: 36px 36px 32px;
+  box-sizing: border-box;
+}
+
+/* Close button */
+.wwe-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #888;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 6px;
+}
+.wwe-close:hover { color: #333; }
+
+/* Typography */
+.wwe-modal h2 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  color: #1a3a5c;
+  line-height: 1.3;
+}
+.wwe-modal .wwe-subhead {
+  font-size: 0.92rem;
+  color: #555;
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+.wwe-modal .wwe-subhead a {
+  color: #1a6fc4;
+}
+
+/* Section label */
+.wwe-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #1a3a5c;
+  margin-bottom: 8px;
+}
+
+/* Service type toggle */
+.wwe-service-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.wwe-service-group input[type="radio"] { display: none; }
+.wwe-service-group label {
+  flex: 1;
+  text-align: center;
+  padding: 9px 4px;
+  border: 2px solid #cdd8e3;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #445;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.wwe-service-group input[type="radio"]:checked + label {
+  border-color: #1a6fc4;
+  background: #e8f1fb;
+  color: #1a3a5c;
+}
+.wwe-service-group label:hover { border-color: #1a6fc4; }
+
+/* Panel rows */
+.wwe-panels { margin-bottom: 22px; }
+.wwe-panel-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #eef1f5;
+}
+.wwe-panel-row:last-child { border-bottom: none; }
+.wwe-panel-info strong {
+  display: block;
+  font-size: 0.95rem;
+  color: #1a3a5c;
+}
+.wwe-panel-info span {
+  font-size: 0.8rem;
+  color: #778;
+}
+.wwe-panel-row input[type="number"] {
+  width: 70px;
+  padding: 8px 10px;
+  border: 2px solid #cdd8e3;
+  border-radius: 6px;
+  font-size: 1rem;
+  text-align: center;
+  color: #1a3a5c;
+  transition: border-color 0.15s;
+}
+.wwe-panel-row input[type="number"]:focus {
+  outline: none;
+  border-color: #1a6fc4;
+}
+
+/* Count guide link */
+.wwe-guide-link {
+  display: block;
+  font-size: 0.84rem;
+  color: #1a6fc4;
+  margin-bottom: 24px;
+  text-decoration: none;
+}
+.wwe-guide-link:hover { text-decoration: underline; }
+
+/* Submit button */
+.wwe-btn-submit {
+  width: 100%;
+  background: #1a6fc4;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.wwe-btn-submit:hover { background: #155da0; }
+
+/* Divider */
+.wwe-divider {
+  border: none;
+  border-top: 1px solid #eef1f5;
+  margin: 24px 0;
+}
+
+/* Results view */
+.wwe-results { display: none; }
+.wwe-results.wwe-show { display: block; }
+.wwe-form-view.wwe-hide { display: none; }
+
+.wwe-price-display {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.wwe-price-display p {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  color: #556;
+}
+.wwe-price-amount {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #1a3a5c;
+  line-height: 1;
+}
+.wwe-price-note {
+  display: block;
+  font-size: 0.78rem;
+  color: #889;
+  margin-top: 6px;
+}
+
+/* CTA buttons */
+.wwe-cta-primary {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #1a6fc4;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 15px;
+  border-radius: 6px;
+  text-align: center;
+  text-decoration: none;
+  margin-bottom: 12px;
+  transition: background 0.2s;
+}
+.wwe-cta-primary:hover { background: #155da0; }
+
+.wwe-cta-secondary {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  color: #1a6fc4;
+  font-size: 0.97rem;
+  font-weight: 600;
+  padding: 13px;
+  border-radius: 6px;
+  border: 2px solid #1a6fc4;
+  text-align: center;
+  text-decoration: none;
+  margin-bottom: 20px;
+  transition: background 0.2s, color 0.2s;
+}
+.wwe-cta-secondary:hover { background: #e8f1fb; }
+
+.wwe-restart {
+  display: block;
+  text-align: center;
+  font-size: 0.84rem;
+  color: #888;
+  cursor: pointer;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  width: 100%;
+}
+.wwe-restart:hover { color: #555; }
+
+/* Error */
+.wwe-error {
+  display: none;
+  color: #c0392b;
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+}
+.wwe-error.wwe-show { display: block; }
+
+@media (max-width: 480px) {
+  .wwe-modal { padding: 28px 20px 24px; }
+  .wwe-price-amount { font-size: 2.2rem; }
+}
+</style>
+
+<!-- Trigger button — place wherever you want the CTA to appear -->
+<button class="wwe-btn-trigger" onclick="wweOpen()">Get a Free Quote</button>
+
+<!-- Modal overlay -->
+<div class="wwe-overlay" id="wweOverlay" role="dialog" aria-modal="true" aria-labelledby="wweTitle">
+  <div class="wwe-modal" id="wweModal">
+
+    <button class="wwe-close" onclick="wweClose()" aria-label="Close">&times;</button>
+
+    <!-- FORM VIEW -->
+    <div class="wwe-form-view" id="wweFormView">
+
+      <h2 id="wweTitle">Get an Instant Window Washing Estimate</h2>
+      <p class="wwe-subhead">
+        We price your clean based on the number of <strong>glass panels</strong> you'd like washed — not the number of windows. Counting panels is easy: each individual pane of glass counts as one panel, no matter the size. Enter your counts below for an instant estimate.
+      </p>
+
+      <!-- Service type -->
+      <span class="wwe-label">What would you like washed?</span>
+      <div class="wwe-service-group" role="radiogroup" aria-label="Service type">
+        <input type="radio" name="wweService" id="wweSvcInside" value="inside" />
+        <label for="wweSvcInside">Inside Only</label>
+
+        <input type="radio" name="wweService" id="wweSvcOutside" value="outside" checked />
+        <label for="wweSvcOutside">Outside Only</label>
+
+        <input type="radio" name="wweService" id="wweSvcBoth" value="both" />
+        <label for="wweSvcBoth">Inside &amp; Outside</label>
+      </div>
+
+      <!-- Panel counts -->
+      <span class="wwe-label">How many panels do you have?</span>
+      <div class="wwe-panels">
+
+        <div class="wwe-panel-row">
+          <div class="wwe-panel-info">
+            <strong>Small Panels</strong>
+            <span>Individual panes in a multi-pane window — e.g. the 8 small squares that make up one double-hung window</span>
+          </div>
+          <input type="number" id="wweSmall" min="0" value="0" aria-label="Number of small panels" />
+        </div>
+
+        <div class="wwe-panel-row">
+          <div class="wwe-panel-info">
+            <strong>Medium Panels</strong>
+            <span>Single or double-hung windows with 1–4 panes — e.g. a standard picture window or 4-lite window</span>
+          </div>
+          <input type="number" id="wweMedium" min="0" value="0" aria-label="Number of medium panels" />
+        </div>
+
+        <div class="wwe-panel-row">
+          <div class="wwe-panel-info">
+            <strong>Large Panels</strong>
+            <span>Full-size sliding glass doors, floor-to-ceiling panes, or oversized picture windows</span>
+          </div>
+          <input type="number" id="wweLarge" min="0" value="0" aria-label="Number of large panels" />
+        </div>
+
+      </div>
+
+      <a href="#how-to-count" class="wwe-guide-link">&#128269; Not sure how to count your panels? See our quick visual guide &rarr;</a>
+
+      <p class="wwe-error" id="wweError">Please enter at least one panel to get an estimate.</p>
+
+      <button class="wwe-btn-submit" onclick="wweCalculate()">Get My Free Estimate</button>
+
+    </div><!-- /wwe-form-view -->
+
+    <!-- RESULTS VIEW -->
+    <div class="wwe-results" id="wweResults">
+
+      <h2>Your Estimated Price</h2>
+      <p class="wwe-subhead">Based on your panel count — no obligation, no surprises.</p>
+
+      <hr class="wwe-divider" />
+
+      <div class="wwe-price-display">
+        <p>Estimated starting price</p>
+        <div class="wwe-price-amount" id="wwePriceDisplay">$0</div>
+        <span class="wwe-price-note">Final price confirmed at time of service. Prices may vary based on access, condition, and travel.</span>
+      </div>
+
+      <hr class="wwe-divider" />
+
+      <a href="#book-appointment" class="wwe-cta-primary">&#128197; Book an Appointment Now</a>
+      <a href="#contact" class="wwe-cta-secondary">&#128222; Talk to a Real Person</a>
+
+      <button class="wwe-restart" onclick="wweReset()">&#8592; Start over with a new estimate</button>
+
+    </div><!-- /wwe-results -->
+
+  </div><!-- /wwe-modal -->
+</div><!-- /wwe-overlay -->
+
+<script>
+(function () {
+  // Pricing (in dollars per panel — update these for real rates)
+  var PRICES = { small: 1, medium: 2, large: 3 };
+
+  window.wweOpen = function () {
+    document.getElementById('wweOverlay').classList.add('wwe-open');
+    document.getElementById('wweModal').focus();
+  };
+
+  window.wweClose = function () {
+    document.getElementById('wweOverlay').classList.remove('wwe-open');
+  };
+
+  window.wweCalculate = function () {
+    var small  = parseInt(document.getElementById('wweSmall').value,  10) || 0;
+    var medium = parseInt(document.getElementById('wweMedium').value, 10) || 0;
+    var large  = parseInt(document.getElementById('wweLarge').value,  10) || 0;
+    var error  = document.getElementById('wweError');
+
+    if (small + medium + large === 0) {
+      error.classList.add('wwe-show');
+      return;
+    }
+    error.classList.remove('wwe-show');
+
+    var service  = document.querySelector('input[name="wweService"]:checked').value;
+    var subtotal = (small * PRICES.small) + (medium * PRICES.medium) + (large * PRICES.large);
+    var total    = service === 'both' ? subtotal * 2 : subtotal;
+
+    document.getElementById('wwePriceDisplay').textContent = '$' + total.toFixed(2).replace(/\.00$/, '');
+    document.getElementById('wweFormView').classList.add('wwe-hide');
+    document.getElementById('wweResults').classList.add('wwe-show');
+  };
+
+  window.wweReset = function () {
+    document.getElementById('wweSmall').value  = 0;
+    document.getElementById('wweMedium').value = 0;
+    document.getElementById('wweLarge').value  = 0;
+    document.querySelector('input[name="wweService"][value="outside"]').checked = true;
+    document.getElementById('wweError').classList.remove('wwe-show');
+    document.getElementById('wweFormView').classList.remove('wwe-hide');
+    document.getElementById('wweResults').classList.remove('wwe-show');
+  };
+
+  // Close on overlay click (outside modal card)
+  document.getElementById('wweOverlay').addEventListener('click', function (e) {
+    if (e.target === this) wweClose();
+  });
+
+  // Close on ESC key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') wweClose();
+  });
+})();
+</script>
+
+<!-- ============================================================
+     INJECTABLE BLOCK END
+     ============================================================ -->
+
+</body>
+</html>
